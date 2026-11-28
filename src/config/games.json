@@ -1,0 +1,100 @@
+{
+  "app": {
+    "name": "恐龙数学冒险岛",
+    "subtitle": "和恐龙朋友一起探索数学世界",
+    "logo": "./assets/images/logo.svg",
+    "banner": "./assets/images/banner.svg"
+  },
+  "categories": [
+    {
+      "id": "math-games",
+      "name": "数学小游戏",
+      "description": "点开就玩，好玩的小游戏等你来挑战",
+      "icon": "🦖",
+      "order": 1,
+      "games": [
+        {
+          "id": "shape-match",
+          "name": "图形配对",
+          "description": "认识形状和颜色，找出一样的好朋友",
+          "icon": "🔷",
+          "tag": "新",
+          "order": 1,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/shape-match/index.html"
+        },
+        {
+          "id": "dinosaur-math",
+          "name": "恐龙数学闯关",
+          "description": "10 以内加减法，答对解锁恐龙",
+          "cover": "./assets/covers/dinosaur-math.svg",
+          "icon": "🧮",
+          "tag": "热门",
+          "order": 2,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/dinosaur-math/index.html"
+        },
+        {
+          "id": "number-treasure",
+          "name": "数字寻宝",
+          "description": "在丛林里寻找隐藏的数字宝藏",
+          "cover": "./assets/covers/number-treasure.svg",
+          "icon": "💎",
+          "tag": "推荐",
+          "order": 3,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/number-treasure/index.html"
+        },
+        {
+          "id": "quick-math",
+          "name": "快乐速算",
+          "description": "轻松算一算，看看能答对多少题",
+          "cover": "./assets/covers/quick-math.svg",
+          "icon": "⏱️",
+          "tag": "挑战",
+          "order": 4,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/quick-math/index.html"
+        },
+        {
+          "id": "multiplication",
+          "name": "乘法口诀挑战",
+          "description": "背口诀、闯关卡，乘法又快又准",
+          "cover": "./assets/covers/multiplication.svg",
+          "icon": "✖️",
+          "tag": "进阶",
+          "order": 5,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/multiplication/index.html"
+        },
+        {
+          "id": "dino-number-bond",
+          "name": "6-9 的分与和",
+          "description": "6 到 9 的分与和练习",
+          "icon": "🔢",
+          "tag": "新",
+          "order": 6,
+          "enabled": true,
+          "type": "h5",
+          "target": "https://www.aindgc.com/dino-number-bond.html"
+        },
+        {
+          "id": "ten-add-sub",
+          "name": "10 以内加减法",
+          "description": "10 以内的加减法速算训练",
+          "icon": "⚡",
+          "tag": "速算",
+          "order": 7,
+          "enabled": true,
+          "type": "h5",
+          "target": "https://www.aindgc.com/youxi.html"
+        }
+      ]
+    }
+  ]
+}

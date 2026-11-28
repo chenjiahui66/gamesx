@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>恐龙数学闯关 - 恐龙数学冒险岛</title>
+<link rel="stylesheet" href="../shared/sound.css">
+<style>
+  :root{--green:#1f9d55;--deep:#145a32;--orange:#ff9f43;--yellow:#ffd32a;--blue:#2d9cdb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(180deg,#d7f2ff,#eafaf1 45%,#dff3dd);min-height:100vh;color:#1d3f2c;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:620px;margin:0 auto;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .back,.score-pill{background:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;color:var(--deep);box-shadow:0 6px 16px rgba(31,157,85,.14);cursor:pointer;text-decoration:none;display:inline-block}
+  .score-pill{color:#b26a00;background:linear-gradient(135deg,#fff3c4,#ffe08a)}
+  .title{text-align:center;font-size:26px;font-weight:900;color:var(--deep);margin:18px 0 6px}
+  .subtitle{text-align:center;font-size:14px;color:#5a7a68;margin-bottom:18px}
+  .stage{height:130px;display:flex;align-items:center;justify-content:center;font-size:96px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.15));animation:bob 2.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+  .progress{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .bar{flex:1;height:16px;background:#dff0e4;border-radius:999px;overflow:hidden}
+  .bar-in{height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:999px;transition:width .35s ease}
+  .level{font-size:15px;font-weight:800;color:var(--green);white-space:nowrap}
+  .card{background:#fff;border-radius:28px;padding:26px 22px;box-shadow:0 14px 34px rgba(31,157,85,.16);border:3px solid #fff}
+  .q{text-align:center;font-size:46px;font-weight:900;color:#145a32;margin:8px 0 26px;letter-spacing:2px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opt{background:linear-gradient(135deg,#effaf2,#dff3e5);border:3px solid #bfe6cc;border-radius:20px;padding:18px;font-size:30px;font-weight:900;color:#1b6b3c;cursor:pointer;transition:transform .15s,background .15s}
+  .opt:hover{transform:translateY(-3px)}
+  .opt.right{background:linear-gradient(135deg,#7be0a4,#2fbf71);color:#fff;border-color:#2fbf71}
+  .opt.wrong{background:linear-gradient(135deg,#ffb3a7,#ff6b5b);color:#fff;border-color:#ff6b5b}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .tip{text-align:center;min-height:28px;margin-top:16px;font-size:18px;font-weight:800;color:var(--orange)}
+  .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(31,157,85,.16)}
+  .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
+  .panel p{color:#5a7a68;font-size:16px;margin:6px 0}
+  .dinos{font-size:34px;letter-spacing:4px;margin:18px 0;line-height:1.5}
+  .btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#7a3b06;font-size:20px;font-weight:900;padding:15px 40px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 10px 20px rgba(255,159,67,.35)}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../index.html">← 返回冒险岛</a>
+    <div class="top-right">
+      <div class="score-pill">⭐ <span id="score">0</span> 分</div>
+      <button class="music-toggle" type="button"></button>
+    </div>
+  </div>
+  <div class="title">🦖 恐龙数学闯关</div>
+  <div class="subtitle">答对题目，解锁更多恐龙朋友！</div>
+
+  <div id="playArea">
+    <div class="stage" id="mascot">🦕</div>
+    <div class="progress">
+      <div class="bar"><div class="bar-in" id="bar"></div></div>
+      <div class="level" id="levelText">第 1 / 10 关</div>
+    </div>
+    <div class="card">
+      <div class="q" id="question">3 + 4 = ?</div>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="panel hide" id="result">
+    <h2 id="resultTitle">🎉 闯关成功！</h2>
+    <div class="dinos" id="dinos"></div>
+    <p id="resultDesc"></p>
+    <button class="btn" onclick="restart()">再玩一次</button>
+  </div>
+</div>
+
+<script src="../shared/sfx.js"></script>
+<script>
+  var TOTAL = 10;
+  var LEVEL_DINOS = ['🥚','🦕','🐢','🦎','🦖','🌴','🐊','🥚','🦕','🏆'];
+  var current = 0, score = 0, locked = false, question = null;
+
+  function rand(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i); var t=arr[i];arr[i]=arr[j];arr[j]=t; } return arr; }
+
+  function makeQuestion(level){
+    // 4-10 岁：全程 10 以内加减法，前几关只有加法，后面加入减法
+    var a, b, op, ans;
+    if(level <= 4){ op = '+'; a = rand(1, 6); b = rand(1, 10 - a); ans = a + b; }
+    else { op = Math.random() > .5 ? '+' : '−'; a = rand(2, 10); b = rand(1, a); ans = op === '+' ? a + b : a - b; }
+    var opts = [ans];
+    var guard = 0;
+    while(opts.length < 4 && guard++ < 100){
+      var v = ans + rand(-3, 3);
+      if(v >= 0 && opts.indexOf(v) === -1) opts.push(v);
+    }
+    while(opts.length < 4) opts.push(ans + opts.length + 1);
+    return { text: a + ' ' + op + ' ' + b + ' = ?', ans: ans, opts: shuffle(opts) };
+  }
+
+  function render(){
+    question = makeQuestion(current + 1);
+    document.getElementById('mascot').textContent = LEVEL_DINOS[current];
+    document.getElementById('question').textContent = question.text;
+    document.getElementById('levelText').textContent = '第 ' + (current+1) + ' / ' + TOTAL + ' 关';
+    document.getElementById('bar').style.width = (current / TOTAL * 100) + '%';
+    document.getElementById('tip').textContent = '';
+    locked = false;
+    var box = document.getElementById('opts');
+    box.innerHTML = '';
+    question.opts.forEach(function(v){
+      var btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = v;
+      btn.onclick = function(){ answer(btn, v); };
+      box.appendChild(btn);
+    });
+  }
+
+  function answer(btn, value){
+    if(locked) return;
+    locked = true;
+    var tip = document.getElementById('tip');
+    if(value === question.ans){
+      btn.classList.add('right');
+      if (window.DinoSFX) window.DinoSFX.correct();
+      score += 10;
+      document.getElementById('score').textContent = score;
+      tip.textContent = '✅ 答对啦！解锁新恐龙！';
+      tip.style.color = '#1f9d55';
+      setTimeout(function(){ current++; if(current >= TOTAL) finish(); else render(); }, 800);
+    } else {
+      btn.classList.add('wrong');
+      btn.classList.add('shake');
+      if (window.DinoSFX) window.DinoSFX.wrong();
+      tip.textContent = '❌ 再想一想，正确答案是 ' + question.ans;
+      tip.style.color = '#ff6b5b';
+      setTimeout(function(){ locked = false; btn.classList.remove('wrong','shake'); }, 900);
+    }
+  }
+
+  function finish(){
+    document.getElementById('playArea').classList.add('hide');
+    var result = document.getElementById('result');
+    result.classList.remove('hide');
+    document.getElementById('bar').style.width = '100%';
+    document.getElementById('dinos').textContent = LEVEL_DINOS.join(' ');
+    document.getElementById('resultTitle').textContent = '🎉 闯关成功！';
+    document.getElementById('resultDesc').textContent = '你闯过了全部 ' + TOTAL + ' 关，获得 ' + score + ' 分，解锁了所有恐龙朋友！';
+  }
+
+  function restart(){
+    current = 0; score = 0;
+    document.getElementById('score').textContent = '0';
+    document.getElementById('result').classList.add('hide');
+    document.getElementById('playArea').classList.remove('hide');
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

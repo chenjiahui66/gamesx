@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>图形配对 - 恐龙数学冒险岛</title>
+<link rel="stylesheet" href="../shared/sound.css">
+<style>
+  :root{--pink:#ff6f9c;--deep:#a8325b;--orange:#ff9f43;--yellow:#ffd32a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(180deg,#ffe3ee,#fff7e6 55%,#eafaf1);min-height:100vh;color:#1d3f2c;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:620px;margin:0 auto;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .back,.pill{background:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;color:var(--deep);box-shadow:0 6px 16px rgba(255,111,156,.16);cursor:pointer;text-decoration:none;display:inline-block}
+  .pill{color:#b26a00;background:linear-gradient(135deg,#fff3c4,#ffe08a)}
+  .title{text-align:center;font-size:26px;font-weight:900;color:var(--deep);margin:18px 0 6px}
+  .subtitle{text-align:center;font-size:14px;color:#8a6a76;margin-bottom:16px}
+  .progress{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .bar{flex:1;height:16px;background:#ffe0ea;border-radius:999px;overflow:hidden}
+  .bar-in{height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--pink));border-radius:999px;transition:width .35s ease}
+  .level{font-size:15px;font-weight:800;color:var(--pink);white-space:nowrap}
+  .card{background:#fff;border-radius:28px;padding:24px 22px;box-shadow:0 14px 34px rgba(255,111,156,.16);border:3px solid #fff;text-align:center}
+  .ask{font-size:16px;color:#8a6a76;font-weight:700;margin-bottom:10px}
+  .target-box{height:150px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff7fa,#ffeef4);border:3px dashed #ffc9da;border-radius:22px;margin-bottom:8px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .opt{height:110px;background:linear-gradient(135deg,#fff,#fff0f5);border:3px solid #ffd9e5;border-radius:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,border-color .15s}
+  .opt:hover{transform:translateY(-3px)}
+  .opt.right{background:linear-gradient(135deg,#d8fbe6,#8ce8b0);border-color:#2fbf71}
+  .opt.wrong{background:linear-gradient(135deg,#ffe0da,#ffb3a7);border-color:#ff6b5b;animation:shake .35s ease}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .tip{text-align:center;min-height:26px;margin-top:14px;font-size:17px;font-weight:800;color:var(--pink)}
+
+  /* 图形 */
+  .shape{width:88px;height:88px;display:block}
+  .shape.sm{width:70px;height:70px}
+  .circle{border-radius:50%}
+  .square{border-radius:10px}
+  .triangle{clip-path:polygon(50% 4%, 96% 96%, 4% 96%)}
+  .star{clip-path:polygon(50% 2%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+  .diamond{border-radius:10px;transform:rotate(45deg) scale(.78)}
+  .heart{clip-path:path('M50 88 C 20 66, 4 48, 4 30 C 4 14, 16 4, 30 4 C 40 4, 47 10, 50 18 C 53 10, 60 4, 70 4 C 84 4, 96 14, 96 30 C 96 48, 80 66, 50 88 Z')}
+
+  .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(255,111,156,.16)}
+  .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
+  .panel p{color:#8a6a76;font-size:16px;margin:6px 0}
+  .shapes-row{font-size:38px;letter-spacing:4px;margin:18px 0;line-height:1.5}
+  .btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#7a3b06;font-size:20px;font-weight:900;padding:15px 40px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 10px 20px rgba(255,159,67,.35)}
+  .hide{display:none!important}
+
+  @media screen and (max-width: 400px){
+    .shape{width:72px;height:72px}
+    .shape.sm{width:60px;height:60px}
+    .opt{height:96px}
+    .target-box{height:130px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../index.html">← 返回冒险岛</a>
+    <div class="top-right">
+      <div class="pill">⭐ <span id="score">0</span> 分</div>
+      <button class="music-toggle" type="button"></button>
+    </div>
+  </div>
+  <div class="title">🔷 图形配对</div>
+  <div class="subtitle">看看哪个图形和上面的一样！</div>
+
+  <div id="playArea">
+    <div class="progress">
+      <div class="bar"><div class="bar-in" id="bar"></div></div>
+      <div class="level" id="levelText">第 1 / 8 关</div>
+    </div>
+    <div class="card">
+      <div class="ask">找出和这个一样的图形</div>
+      <div class="target-box" id="targetBox"></div>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="panel hide" id="result">
+    <h2>🎉 全部配对成功！</h2>
+    <div class="shapes-row">🔴 🟡 🔵 🟢 ⭐ ❤️</div>
+    <p id="resultDesc"></p>
+    <button class="btn" onclick="restart()">再玩一次</button>
+  </div>
+</div>
+
+<script src="../shared/sfx.js"></script>
+<script>
+  var TOTAL = 8;
+  var SHAPES = ['circle','square','triangle','star','diamond','heart'];
+  var COLORS = ['#ff5b6e','#ffb02e','#2d9cdb','#2fbf71','#9b6dff','#ff6f9c'];
+  var current = 0, score = 0, locked = false, answerKey = '';
+
+  function rand(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i); var t=arr[i];arr[i]=arr[j];arr[j]=t; } return arr; }
+
+  function makeShape(shape, color, small){
+    var el = document.createElement('view');
+    el.className = 'shape ' + shape + (small ? ' sm' : '');
+    el.style.background = color;
+    return el;
+  }
+
+  function keyOf(shape, color){ return shape + '|' + color; }
+
+  function render(){
+    locked = false;
+    var shape = SHAPES[rand(0, SHAPES.length - 1)];
+    var color = COLORS[rand(0, COLORS.length - 1)];
+    answerKey = keyOf(shape, color);
+
+    // 目标
+    var targetBox = document.getElementById('targetBox');
+    targetBox.innerHTML = '';
+    targetBox.appendChild(makeShape(shape, color, false));
+
+    // 选项：1 个正确答案 + 3 个干扰项（形状或颜色不同）
+    var options = [{ s: shape, c: color }];
+    var guard = 0;
+    while(options.length < 4 && guard++ < 200){
+      var s = SHAPES[rand(0, SHAPES.length - 1)];
+      var c = COLORS[rand(0, COLORS.length - 1)];
+      if(keyOf(s, c) === answerKey) continue;
+      var dup = false;
+      for(var i=0;i<options.length;i++){ if(keyOf(options[i].s, options[i].c) === keyOf(s, c)){ dup = true; break; } }
+      if(!dup) options.push({ s: s, c: c });
+    }
+    shuffle(options);
+
+    var box = document.getElementById('opts');
+    box.innerHTML = '';
+    options.forEach(function(o){
+      var btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.appendChild(makeShape(o.s, o.c, true));
+      btn.onclick = function(){ answer(btn, o.s, o.c); };
+      box.appendChild(btn);
+    });
+
+    document.getElementById('levelText').textContent = '第 ' + (current+1) + ' / ' + TOTAL + ' 关';
+    document.getElementById('bar').style.width = (current / TOTAL * 100) + '%';
+    document.getElementById('tip').textContent = '';
+  }
+
+  function answer(btn, shape, color){
+    if(locked) return;
+    locked = true;
+    var tip = document.getElementById('tip');
+    if(keyOf(shape, color) === answerKey){
+      btn.classList.add('right');
+      if (window.DinoSFX) window.DinoSFX.correct();
+      score += 10;
+      document.getElementById('score').textContent = score;
+      tip.textContent = '✅ 找对啦，真棒！';
+      tip.style.color = '#1f9d55';
+      setTimeout(function(){ current++; if(current >= TOTAL) finish(); else render(); }, 750);
+    } else {
+      btn.classList.add('wrong', 'shake');
+      if (window.DinoSFX) window.DinoSFX.wrong();
+      tip.textContent = '❌ 再仔细看看颜色和形状哦！';
+      tip.style.color = '#ff6b5b';
+      setTimeout(function(){ btn.classList.remove('wrong','shake'); locked = false; }, 800);
+    }
+  }
+
+  function finish(){
+    document.getElementById('playArea').classList.add('hide');
+    document.getElementById('result').classList.remove('hide');
+    document.getElementById('bar').style.width = '100%';
+    document.getElementById('resultDesc').textContent = '你获得了 ' + score + ' 分，认识了好多图形朋友！';
+  }
+
+  function restart(){
+    current = 0; score = 0;
+    document.getElementById('score').textContent = '0';
+    document.getElementById('result').classList.add('hide');
+    document.getElementById('playArea').classList.remove('hide');
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

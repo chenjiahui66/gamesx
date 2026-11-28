@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>乘法口诀挑战 - 恐龙数学冒险岛</title>
+<link rel="stylesheet" href="../shared/sound.css">
+<style>
+  :root{--blue:#2d9cdb;--deep:#154d73;--orange:#ff9f43;--yellow:#ffd32a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(180deg,#dcefff,#eafaf1 50%,#e3f3ff);min-height:100vh;color:#1d3f2c;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:620px;margin:0 auto;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .back,.pill{background:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;color:var(--deep);box-shadow:0 6px 16px rgba(45,156,219,.16);cursor:pointer;text-decoration:none;display:inline-block}
+  .pill{color:#0d6ea8;background:linear-gradient(135deg,#d9f0ff,#a9dcfb)}
+  .title{text-align:center;font-size:26px;font-weight:900;color:var(--deep);margin:18px 0 6px}
+  .subtitle{text-align:center;font-size:14px;color:#5a7a68;margin-bottom:16px}
+  .hud{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
+  .hud div{background:#fff;border-radius:18px;padding:10px 18px;font-size:15px;font-weight:800;color:#5a7a68;box-shadow:0 6px 14px rgba(45,156,219,.1)}
+  .hud b{color:var(--orange);font-size:20px}
+  .combo{display:inline-block;background:linear-gradient(135deg,#ffd32a,#ff9f43);color:#7a3b06;border-radius:999px;padding:8px 18px;font-weight:900;font-size:16px;margin-bottom:12px}
+  .card{background:#fff;border-radius:28px;padding:26px 22px;box-shadow:0 14px 34px rgba(45,156,219,.16);border:3px solid #fff;text-align:center}
+  .q{font-size:56px;font-weight:900;color:#154d73;margin:10px 0 26px;letter-spacing:3px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opt{background:linear-gradient(135deg,#eaf6ff,#d3ebfd);border:3px solid #b9dff7;border-radius:20px;padding:18px;font-size:30px;font-weight:900;color:#0d6ea8;cursor:pointer;transition:transform .15s,background .15s}
+  .opt:hover{transform:translateY(-3px)}
+  .opt.right{background:linear-gradient(135deg,#7be0a4,#2fbf71);color:#fff;border-color:#2fbf71}
+  .opt.wrong{background:linear-gradient(135deg,#ffb3a7,#ff6b5b);color:#fff;border-color:#ff6b5b}
+  .tip{min-height:26px;margin-top:16px;font-size:17px;font-weight:800;color:var(--orange)}
+  .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(45,156,219,.16)}
+  .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
+  .panel p{color:#5a7a68;font-size:16px;margin:6px 0}
+  .rank{font-size:70px;margin:10px 0}
+  .btn{margin-top:16px;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#7a3b06;font-size:20px;font-weight:900;padding:15px 40px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 10px 20px rgba(255,159,67,.35)}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../index.html">← 返回冒险岛</a>
+    <div class="top-right">
+      <div class="pill">⭐ <span id="score">0</span> 分</div>
+      <button class="music-toggle" type="button"></button>
+    </div>
+  </div>
+  <div class="title">✖️ 乘法口诀挑战</div>
+  <div class="subtitle">连对有加成，看看你能拿多少分！</div>
+
+  <div id="playArea">
+    <div class="hud">
+      <div>第 <b id="qIndex">1</b> / 12 题</div>
+      <div>连对 <b id="comboNum">0</b></div>
+    </div>
+    <div id="comboBadge" class="combo hide">🔥 连对 3 题，太棒了！</div>
+    <div class="card">
+      <div class="q" id="question">3 × 4 = ?</div>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="panel hide" id="result">
+    <h2>挑战完成！</h2>
+    <div class="rank" id="rank">🏆</div>
+    <p id="rankText"></p>
+    <p id="finalScore"></p>
+    <button class="btn" onclick="restart()">再挑战一次</button>
+  </div>
+</div>
+
+<script src="../shared/sfx.js"></script>
+<script>
+  var TOTAL = 12;
+  var index = 0, score = 0, combo = 0, locked = false, q = null;
+
+  function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+  function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i), t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+
+  function makeQuestion(){
+    // 4-10 岁：只出 2~5 的小乘法口诀，降低难度
+    var a = rand(2,5), b = rand(2,5), ans = a*b;
+    var opts = [ans], guard = 0;
+    while(opts.length < 4 && guard++ < 100){
+      var v = ans + rand(-5,5);
+      if(v > 0 && opts.indexOf(v) === -1) opts.push(v);
+    }
+    while(opts.length < 4) opts.push(ans + opts.length + 1);
+    return { text: a + ' × ' + b + ' = ?', ans: ans, opts: shuffle(opts) };
+  }
+
+  function render(){
+    q = makeQuestion();
+    document.getElementById('qIndex').textContent = (index+1);
+    document.getElementById('comboNum').textContent = combo;
+    document.getElementById('comboBadge').classList.toggle('hide', combo < 3);
+    document.getElementById('question').textContent = q.text;
+    document.getElementById('tip').textContent = '';
+    locked = false;
+    var box = document.getElementById('opts');
+    box.innerHTML = '';
+    q.opts.forEach(function(v){
+      var b = document.createElement('button');
+      b.className = 'opt'; b.textContent = v;
+      b.onclick = function(){ answer(b, v); };
+      box.appendChild(b);
+    });
+  }
+
+  function answer(btn, value){
+    if(locked) return;
+    locked = true;
+    var tip = document.getElementById('tip');
+    if(value === q.ans){
+      btn.classList.add('right');
+      if (window.DinoSFX) window.DinoSFX.correct();
+      combo++;
+      var gain = 10 + (combo >= 3 ? 5 : 0);
+      score += gain;
+      document.getElementById('score').textContent = score;
+      tip.textContent = '✅ 正确！+' + gain + ' 分';
+      tip.style.color = '#1f9d55';
+      setTimeout(function(){ index++; if(index >= TOTAL) finish(); else render(); }, 650);
+    } else {
+      btn.classList.add('wrong');
+      if (window.DinoSFX) window.DinoSFX.wrong();
+      combo = 0;
+      tip.textContent = '❌ 正确答案是 ' + q.ans + '，继续加油！';
+      tip.style.color = '#ff6b5b';
+      setTimeout(function(){ index++; if(index >= TOTAL) finish(); else render(); }, 1100);
+    }
+  }
+
+  function finish(){
+    document.getElementById('playArea').classList.add('hide');
+    document.getElementById('result').classList.remove('hide');
+    var rank = '🦕', text = '继续努力，你一定会越来越棒！';
+    if(score >= 150){ rank = '🏆'; text = '乘法小达人！恐龙王国的金牌选手！'; }
+    else if(score >= 110){ rank = '🥇'; text = '乘法高手！口诀背得非常熟练！'; }
+    else if(score >= 70){ rank = '🥈'; text = '不错哦！再多练几次就更好啦！'; }
+    document.getElementById('rank').textContent = rank;
+    document.getElementById('rankText').textContent = text;
+    document.getElementById('finalScore').textContent = '本次得分：' + score + ' 分';
+  }
+
+  function restart(){
+    index = 0; score = 0; combo = 0;
+    document.getElementById('score').textContent = '0';
+    document.getElementById('result').classList.add('hide');
+    document.getElementById('playArea').classList.remove('hide');
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

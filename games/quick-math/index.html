@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>快乐速算 - 恐龙数学冒险岛</title>
+<link rel="stylesheet" href="../shared/sound.css">
+<style>
+  :root{--purple:#7b4fd6;--deep:#43208a;--orange:#ff9f43;--yellow:#ffd32a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(180deg,#e9dcff,#eafaf1 55%,#eee6ff);min-height:100vh;color:#1d3f2c;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:620px;margin:0 auto;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .back{background:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;color:var(--deep);box-shadow:0 6px 16px rgba(123,79,214,.16);cursor:pointer;text-decoration:none;display:inline-block}
+  .title{text-align:center;font-size:26px;font-weight:900;color:var(--deep);margin:18px 0 6px}
+  .subtitle{text-align:center;font-size:14px;color:#6a5a83;margin-bottom:16px}
+  .hud{display:flex;gap:12px;margin-bottom:16px}
+  .hud-box{flex:1;background:#fff;border-radius:20px;padding:12px 8px;text-align:center;box-shadow:0 8px 18px rgba(123,79,214,.1)}
+  .hud-box .label{font-size:13px;color:#8a7aa0;font-weight:700}
+  .hud-box .value{font-size:30px;font-weight:900;color:var(--purple);line-height:1.2}
+  .hud-box.time .value{color:#e8590c}
+  .card{background:#fff;border-radius:28px;padding:26px 22px;box-shadow:0 14px 34px rgba(123,79,214,.16);border:3px solid #fff;text-align:center}
+  .q{font-size:54px;font-weight:900;color:#43208a;margin:8px 0 26px;letter-spacing:3px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opt{background:linear-gradient(135deg,#f1eaff,#e2d5ff);border:3px solid #d5c4f5;border-radius:20px;padding:18px;font-size:30px;font-weight:900;color:#5b2fb5;cursor:pointer;transition:transform .12s,background .12s}
+  .opt:hover{transform:translateY(-3px)}
+  .opt.right{background:linear-gradient(135deg,#7be0a4,#2fbf71);color:#fff;border-color:#2fbf71}
+  .opt.wrong{background:linear-gradient(135deg,#ffb3a7,#ff6b5b);color:#fff;border-color:#ff6b5b}
+  .tip{min-height:26px;margin-top:14px;font-size:17px;font-weight:800;color:var(--orange)}
+  .start-panel{text-align:center;background:#fff;border-radius:28px;padding:40px 22px;box-shadow:0 14px 34px rgba(123,79,214,.16)}
+  .start-panel .big{font-size:80px}
+  .start-panel h2{font-size:28px;color:var(--deep);margin:10px 0}
+  .start-panel p{color:#6a5a83;font-size:16px;margin:6px 0}
+  .btn{margin-top:18px;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#7a3b06;font-size:22px;font-weight:900;padding:16px 46px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 10px 20px rgba(255,159,67,.35)}
+  .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(123,79,214,.16)}
+  .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
+  .panel p{color:#6a5a83;font-size:16px;margin:6px 0}
+  .medal{font-size:70px;margin:10px 0}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../index.html">← 返回冒险岛</a>
+    <div class="top-right">
+      <button class="music-toggle" type="button"></button>
+    </div>
+  </div>
+  <div class="title">⏱️ 快乐速算</div>
+  <div class="subtitle">10 以内加减法，轻松算一算！</div>
+
+  <div class="start-panel" id="startPanel">
+    <div class="big">⚡🦕</div>
+    <h2>准备好了吗？</h2>
+    <p>60 秒内答对 10 以内的加减法</p>
+    <p>答对 +10 分，答错不扣分</p>
+    <button class="btn" onclick="start()">开始挑战</button>
+  </div>
+
+  <div id="playArea" class="hide">
+    <div class="hud">
+      <div class="hud-box time"><div class="label">剩余时间</div><div class="value" id="time">60</div></div>
+      <div class="hud-box"><div class="label">得分</div><div class="value" id="score">0</div></div>
+      <div class="hud-box"><div class="label">答对</div><div class="value" id="correct">0</div></div>
+    </div>
+    <div class="card">
+      <div class="q" id="question">3 + 4 = ?</div>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="panel hide" id="result">
+    <h2>时间到！</h2>
+    <div class="medal" id="medal">🏆</div>
+    <p id="resultDesc"></p>
+    <p id="finalScore"></p>
+    <button class="btn" onclick="restart()">再来一次</button>
+  </div>
+</div>
+
+<script src="../shared/sfx.js"></script>
+<script>
+  var timeLeft = 60, score = 0, correct = 0, timerId = null, q = null, locked = false;
+
+  function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+  function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i), t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+
+  function makeQuestion(){
+    // 4-10 岁：只出 10 以内加减法，去掉乘法和大数
+    var a, b, op, ans;
+    if(Math.random() > .5){ op = '+'; a = rand(1,8); b = rand(1, 10 - a); ans = a + b; }
+    else { op = '−'; a = rand(2,10); b = rand(1,a); ans = a - b; }
+    var opts = [ans], guard = 0;
+    while(opts.length < 4 && guard++ < 100){
+      var v = ans + rand(-3,3);
+      if(v >= 0 && opts.indexOf(v) === -1) opts.push(v);
+    }
+    while(opts.length < 4) opts.push(ans + opts.length + 1);
+    return { text: a + ' ' + op + ' ' + b + ' = ?', ans: ans, opts: shuffle(opts) };
+  }
+
+  function render(){
+    locked = false;
+    q = makeQuestion();
+    document.getElementById('question').textContent = q.text;
+    document.getElementById('tip').textContent = '';
+    var box = document.getElementById('opts');
+    box.innerHTML = '';
+    q.opts.forEach(function(v){
+      var b = document.createElement('button');
+      b.className = 'opt'; b.textContent = v;
+      b.onclick = function(){ answer(b, v); };
+      box.appendChild(b);
+    });
+  }
+
+  function answer(btn, value){
+    if(locked || timeLeft <= 0) return;
+    locked = true;
+    if(value === q.ans){
+      btn.classList.add('right');
+      if (window.DinoSFX) window.DinoSFX.correct();
+      correct++; score += 10;
+      document.getElementById('tip').textContent = '✅ 正确 +10';
+      document.getElementById('tip').style.color = '#1f9d55';
+    } else {
+      btn.classList.add('wrong');
+      if (window.DinoSFX) window.DinoSFX.wrong();
+      document.getElementById('tip').textContent = '❌ 正确答案 ' + q.ans;
+      document.getElementById('tip').style.color = '#ff6b5b';
+    }
+    document.getElementById('score').textContent = score;
+    document.getElementById('correct').textContent = correct;
+    setTimeout(render, 280);
+  }
+
+  function start(){
+    timeLeft = 60; score = 0; correct = 0;
+    document.getElementById('score').textContent = '0';
+    document.getElementById('correct').textContent = '0';
+    document.getElementById('time').textContent = '60';
+    document.getElementById('startPanel').classList.add('hide');
+    document.getElementById('result').classList.add('hide');
+    document.getElementById('playArea').classList.remove('hide');
+    render();
+    clearInterval(timerId);
+    timerId = setInterval(function(){
+      timeLeft--;
+      document.getElementById('time').textContent = timeLeft;
+      if(timeLeft <= 0) finish();
+    }, 1000);
+  }
+
+  function finish(){
+    clearInterval(timerId);
+    document.getElementById('playArea').classList.add('hide');
+    document.getElementById('result').classList.remove('hide');
+    var medal = '🥉', desc = '继续练习，你会越来越快！';
+    if(score >= 200){ medal = '🏆'; desc = '速算小王者！太厉害啦！'; }
+    else if(score >= 120){ medal = '🥇'; desc = '速算高手，反应真快！'; }
+    else if(score >= 60){ medal = '🥈'; desc = '很不错哦，再挑战一次！'; }
+    document.getElementById('medal').textContent = medal;
+    document.getElementById('resultDesc').textContent = desc;
+    document.getElementById('finalScore').textContent = '答对 ' + correct + ' 题 · 总得分 ' + score + ' 分';
+  }
+
+  function restart(){ start(); }
+</script>
+</body>
+</html>

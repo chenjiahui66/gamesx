@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd4ff"/>
+      <stop offset="0.6" stop-color="#c7f0d8"/>
+      <stop offset="1" stop-color="#8ed6a6"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fb87a"/>
+      <stop offset="1" stop-color="#278a52"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#sky)"/>
+  <circle cx="1030" cy="96" r="58" fill="#ffd32a" opacity="0.92"/>
+  <circle cx="1030" cy="96" r="86" fill="#ffd32a" opacity="0.16"/>
+
+  <g fill="#ffffff" opacity="0.82">
+    <ellipse cx="180" cy="92" rx="66" ry="24"/>
+    <ellipse cx="230" cy="82" rx="44" ry="20"/>
+    <ellipse cx="430" cy="150" rx="48" ry="17"/>
+    <ellipse cx="470" cy="142" rx="32" ry="14"/>
+  </g>
+
+  <path d="M860 400 L968 176 L1076 400 Z" fill="#6f8378" opacity="0.85"/>
+  <path d="M944 226 L968 176 L992 226 L982 248 L954 248 Z" fill="#ff9f43"/>
+  <path d="M968 176 Q950 140 972 112 Q994 84 976 52" fill="none" stroke="#b9c9bf" stroke-width="16" stroke-linecap="round" opacity="0.6"/>
+  <path d="M1000 300 L1020 320 L1004 342 L1030 366 L1000 400 Z" fill="#ffbe5c" opacity="0.75"/>
+
+  <path d="M0 400 L180 276 L330 400 Z" fill="#a7dcc0" opacity="0.7"/>
+  <path d="M220 400 L400 240 L600 400 Z" fill="#8dcfae" opacity="0.6"/>
+
+  <path d="M0 420 Q300 386 600 420 T1200 408 L1200 560 L0 560 Z" fill="url(#ground)"/>
+
+  <g opacity="0.9">
+    <rect x="56" y="360" width="14" height="80" rx="6" fill="#9c6b3f"/>
+    <path d="M63 356 Q10 320 22 276 Q50 306 63 340 Q76 300 108 280 Q112 326 63 356 Z" fill="#2fa860"/>
+    <rect x="1120" y="390" width="12" height="66" rx="5" fill="#9c6b3f"/>
+    <path d="M1126 386 Q1080 356 1090 320 Q1114 344 1126 372 Q1140 338 1168 324 Q1168 364 1126 386 Z" fill="#2fa860"/>
+  </g>
+
+  <g transform="translate(760 250)">
+    <ellipse cx="120" cy="200" rx="120" ry="26" fill="#1d6b42" opacity="0.25"/>
+    <path d="M30 180 Q-20 170 0 140 Q18 164 44 154 Z" fill="#22a95c"/>
+    <ellipse cx="104" cy="160" rx="78" ry="66" fill="#2fbf71"/>
+    <ellipse cx="112" cy="172" rx="52" ry="46" fill="#bdec8c"/>
+    <rect x="60" y="204" width="30" height="30" rx="13" fill="#22a95c"/>
+    <rect x="124" y="204" width="30" height="30" rx="13" fill="#22a95c"/>
+    <polygon points="52,128 40,96 76,118" fill="#ffd32a"/>
+    <polygon points="80,108 74,74 104,104" fill="#ffd32a"/>
+    <polygon points="116,104 120,72 142,110" fill="#ffd32a"/>
+    <circle cx="150" cy="102" r="52" fill="#2fbf71"/>
+    <circle cx="164" cy="88" r="16" fill="#ffffff"/>
+    <circle cx="169" cy="90" r="8" fill="#173c28"/>
+    <circle cx="172" cy="86" r="3" fill="#ffffff"/>
+    <circle cx="192" cy="118" r="4" fill="#1b7a45"/>
+    <path d="M156 132 Q178 150 198 128" fill="none" stroke="#1b7a45" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <g opacity="0.55" fill="#ffffff">
+    <circle cx="140" cy="280" r="42"/>
+    <circle cx="300" cy="210" r="30"/>
+    <circle cx="560" cy="120" r="26"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">
+    <text x="140" y="294" font-size="34" fill="#1f9d55">1+2</text>
+    <text x="300" y="220" font-size="26" fill="#ff9f43">×</text>
+    <text x="560" y="129" font-size="24" fill="#2d9cdb">?</text>
+  </g>
+</svg>
