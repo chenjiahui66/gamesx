@@ -81,7 +81,7 @@
           "order": 6,
           "enabled": true,
           "type": "h5",
-          "target": "https://www.aindgc.com/dino-number-bond.html"
+          "target": "./games/dino-number-bond/index.html"
         },
         {
           "id": "ten-add-sub",
@@ -92,7 +92,7 @@
           "order": 7,
           "enabled": true,
           "type": "h5",
-          "target": "https://www.aindgc.com/youxi.html"
+          "target": "./games/ten-add-sub/index.html"
         }
       ]
     }
