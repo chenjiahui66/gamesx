@@ -11,7 +11,11 @@ const THEMES: Record<string, { emoji: string; gradient: string }> = {
   'number-treasure': { emoji: '💎', gradient: 'linear-gradient(135deg, #ffbe5c 0%, #ee7d16 100%)' },
   'quick-math': { emoji: '⏱️', gradient: 'linear-gradient(135deg, #b58cff 0%, #6d3fd6 100%)' },
   'dino-number-bond': { emoji: '🔢', gradient: 'linear-gradient(135deg, #5ed6a0 0%, #12805b 100%)' },
-  'ten-add-sub': { emoji: '⚡', gradient: 'linear-gradient(135deg, #ff8f6b 0%, #e8542e 100%)' }
+  'ten-add-sub': { emoji: '⚡', gradient: 'linear-gradient(135deg, #ff8f6b 0%, #e8542e 100%)' },
+  'pattern-game': { emoji: '🔀', gradient: 'linear-gradient(135deg, #4fd1c5 0%, #0e8a8a 100%)' },
+  'count-game': { emoji: '🍓', gradient: 'linear-gradient(135deg, #ffd166 0%, #f08c00 100%)' },
+  'memory-flip': { emoji: '🃏', gradient: 'linear-gradient(135deg, #c084fc 0%, #7c3aed 100%)' },
+  'find-different': { emoji: '👀', gradient: 'linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)' }
 }
 
 export default defineComponent({
@@ -145,6 +149,22 @@ export default defineComponent({
   z-index: 2;
   font-size: 22px;
   opacity: 0.8;
+}
+
+/* 平板竖屏：158~171px 宽的卡片需要更小的图标与文字 */
+@media screen and (min-width: 601px) and (max-width: 900px) {
+  .menu-card { min-height: 180px; padding: 22px 10px 18px; border-radius: 22px; }
+  .menu-icon { font-size: 56px; }
+  .menu-name { margin-top: 12px; font-size: 21px; }
+  .menu-tag { font-size: 15px; top: 10px; left: 10px; padding: 3px 10px; }
+  .menu-external { right: 10px; bottom: 10px; font-size: 18px; }
+}
+
+@media screen and (min-width: 901px) and (max-width: 1100px) {
+  .menu-card { min-height: 200px; padding: 26px 12px 22px; }
+  .menu-icon { font-size: 64px; }
+  .menu-name { margin-top: 14px; font-size: 23px; }
+  .menu-tag { font-size: 16px; }
 }
 
 @media screen and (max-width: 600px) {

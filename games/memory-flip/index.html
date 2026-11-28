@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>记忆翻牌 - 恐龙数学冒险岛</title>
+<link rel="stylesheet" href="../shared/sound.css">
+<style>
+  :root{--purple:#7c3aed;--deep:#5b21b6;--yellow:#ffd32a;--orange:#ff9f43}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(180deg,#efe3ff,#fff8ee 58%,#eafaf1);min-height:100vh;color:#1d3f2c;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:620px;margin:0 auto;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .back,.pill{background:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;color:var(--deep);box-shadow:0 6px 16px rgba(124,58,237,.16);cursor:pointer;text-decoration:none;display:inline-block}
+  .pill{color:#b26a00;background:linear-gradient(135deg,#fff3c4,#ffe08a)}
+  .title{text-align:center;font-size:26px;font-weight:900;color:var(--deep);margin:18px 0 6px}
+  .subtitle{text-align:center;font-size:14px;color:#8a78a8;margin-bottom:16px}
+  .card{background:#fff;border-radius:28px;padding:24px 22px;box-shadow:0 14px 34px rgba(124,58,237,.16);border:3px solid #fff;text-align:center}
+  .info{display:flex;align-items:center;justify-content:center;gap:20px;font-size:16px;font-weight:800;color:#7c6a99;margin-bottom:16px}
+  .info b{color:var(--deep);font-size:20px}
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tile{height:72px;border-radius:16px;cursor:pointer;position:relative;perspective:600px;transition:transform .15s}
+  .tile:active{transform:scale(.94)}
+  .tile-inner{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+  .face,.cover{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .cover{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;font-size:28px;font-weight:900;box-shadow:0 6px 12px rgba(124,58,237,.22)}
+  .face{background:#fff;border:3px solid #ddd0fb;font-size:36px;line-height:1;transform:rotateY(180deg)}
+  .tile.flipped .tile-inner{transform:rotateY(180deg)}
+  .tile.matched .face{background:linear-gradient(135deg,#d8fbe6,#8ce8b0);border-color:#2fbf71}
+  .tile.matched{cursor:default}
+  .tip{min-height:26px;margin-top:14px;text-align:center;font-size:17px;font-weight:800;color:var(--deep)}
+
+  .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(124,58,237,.16)}
+  .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
+  .panel p{color:#8a78a8;font-size:16px;margin:6px 0}
+  .shapes-row{font-size:38px;letter-spacing:4px;margin:18px 0;line-height:1.5}
+  .btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#7a3b06;font-size:20px;font-weight:900;padding:15px 40px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 10px 20px rgba(255,159,67,.35)}
+  .hide{display:none!important}
+  @media(max-width:400px){
+    .tile{height:62px}
+    .face{font-size:30px}
+    .board{gap:8px}
+  }
+  @media screen and (min-width:601px) and (max-width:1024px){
+    .wrap{max-width:700px;padding:24px}
+    .card{padding:28px 26px}
+    .tile{height:100px}
+    .board{gap:14px}
+    .face{font-size:44px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../index.html">← 返回冒险岛</a>
+    <div class="top-right">
+      <div class="pill">🃏 <span id="moves">0</span> 次</div>
+      <button class="music-toggle" type="button"></button>
+    </div>
+  </div>
+  <div class="title">🃏 记忆翻牌</div>
+  <div class="subtitle">翻开卡片，找出一样的好朋友！</div>
+
+  <div id="playArea">
+    <div class="card">
+      <div class="info"><span>已配对 <b id="matched">0</b> / 8</span><span>翻牌 <b id="flips">0</b> 次</span></div>
+      <div class="board" id="board"></div>
+      <div class="tip" id="tip">点开两张卡片，看看是不是一对～</div>
+    </div>
+  </div>
+
+  <div class="panel hide" id="result">
+    <h2>🎉 全部配对成功！</h2>
+    <div class="shapes-row">🦖 🦕 🥚 ⭐</div>
+    <p id="resultDesc"></p>
+    <button class="btn" onclick="restart()">再玩一次</button>
+  </div>
+</div>
+
+<script src="../shared/sfx.js"></script>
+<script>
+  var EMOJI = ['🦖','🦕','🥚','🌋','🌴','⭐','🍎','🐣'];
+  var deck = [], flipped = [], matched = 0, moves = 0, lock = false;
+
+  function rand(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i); var t=arr[i];arr[i]=arr[j];arr[j]=t; } return arr; }
+
+  function start(){
+    deck = shuffle(EMOJI.concat(EMOJI));
+    flipped = []; matched = 0; moves = 0; lock = false;
+    document.getElementById('moves').textContent = '0';
+    document.getElementById('matched').textContent = '0';
+    document.getElementById('flips').textContent = '0';
+    document.getElementById('tip').textContent = '点开两张卡片，看看是不是一对～';
+
+    var board = document.getElementById('board');
+    board.innerHTML = '';
+    deck.forEach(function(e, i){
+      var tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.innerHTML = '<div class="tile-inner"><div class="cover">?</div><div class="face">' + e + '</div></div>';
+      tile.onclick = function(){ flip(tile, i); };
+      board.appendChild(tile);
+    });
+  }
+
+  function flip(tile, i){
+    if(lock || tile.classList.contains('flipped') || tile.classList.contains('matched')) return;
+    tile.classList.add('flipped');
+    flipped.push({ el: tile, emoji: deck[i] });
+    document.getElementById('flips').textContent = Number(document.getElementById('flips').textContent) + 1;
+    if(flipped.length < 2) return;
+
+    moves++;
+    document.getElementById('moves').textContent = moves;
+    lock = true;
+    var a = flipped[0], b = flipped[1];
+    if(a.emoji === b.emoji){
+      setTimeout(function(){
+        a.el.classList.add('matched');
+        b.el.classList.add('matched');
+        matched++;
+        document.getElementById('matched').textContent = matched;
+        document.getElementById('tip').textContent = '✅ 找到一对啦！';
+        if(window.DinoSFX) window.DinoSFX.correct();
+        flipped = []; lock = false;
+        if(matched === EMOJI.length) finish();
+      }, 350);
+    } else {
+      setTimeout(function(){
+        a.el.classList.remove('flipped');
+        b.el.classList.remove('flipped');
+        document.getElementById('tip').textContent = '❌ 不一样，再试试～';
+        if(window.DinoSFX) window.DinoSFX.wrong();
+        flipped = []; lock = false;
+      }, 800);
+    }
+  }
+
+  function finish(){
+    document.getElementById('playArea').classList.add('hide');
+    document.getElementById('result').classList.remove('hide');
+    document.getElementById('resultDesc').textContent = '你用了 ' + moves + ' 次翻牌，记忆力真棒！';
+  }
+
+  function restart(){
+    document.getElementById('playArea').classList.remove('hide');
+    document.getElementById('result').classList.add('hide');
+    start();
+  }
+
+  start();
+</script>
+</body>
+</html>

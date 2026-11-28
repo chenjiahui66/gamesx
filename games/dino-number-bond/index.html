@@ -150,6 +150,15 @@
   padding:8px 15px; border-radius:999px; font-size:14px; font-weight:800;
   box-shadow:0 4px 12px rgba(0,0,0,.15); -webkit-tap-highlight-color:transparent; }
 .gm-back:active{ transform:scale(.95); }
+/* 平板：卡片居中放大，家长提示不被右下角装饰恐龙压住 */
+@media(min-width:641px) and (max-width:1024px){
+  #app{ padding:20px 24px 80px; }
+  .cards{ gap:18px; margin:20px 0 26px; }
+  .num-card{ padding:18px 8px 22px; border-radius:26px; }
+  .num-card svg{ max-width:140px; }
+  .tip{ display:block; max-width:calc(100% - 140px); margin:22px 0 0; font-size:15px; }
+  .home-dino{ width:110px; right:0; bottom:0; opacity:.35; }
+}
 </style>
 </head>
 <body>

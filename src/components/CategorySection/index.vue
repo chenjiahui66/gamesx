@@ -15,6 +15,11 @@ export default defineComponent({
     placeholder: {
       type: Boolean,
       default: false
+    },
+    // 按类型筛选时隐藏分类标题，避免「数学小游戏」与所选类型不符
+    hideHeading: {
+      type: Boolean,
+      default: false
     }
   },
   setup(props) {
@@ -33,8 +38,12 @@ export default defineComponent({
 </script>
 
 <template>
-  <view v-if="visibleGames.length > 0" class="category-section">
-    <view class="section-heading">
+  <view
+    v-if="visibleGames.length > 0"
+    class="category-section"
+    :class="{ 'category-section--filtered': hideHeading }"
+  >
+    <view v-if="!hideHeading" class="section-heading">
       <view class="heading-mark">
         <view class="heading-icon">{{ category.icon || '🌿' }}</view>
       </view>
@@ -63,6 +72,10 @@ export default defineComponent({
 <style lang="scss" scoped>
 .category-section {
   margin-top: 64px;
+}
+
+.category-section--filtered {
+  margin-top: 16px;
 }
 
 .section-heading {
@@ -163,6 +176,29 @@ export default defineComponent({
   line-height: 1.3;
   text-align: center;
   opacity: 0.85;
+}
+
+/* 平板竖屏：卡片收窄后同步收敛文字与图标 */
+@media screen and (min-width: 601px) and (max-width: 900px) {
+  .category-section { margin-top: 48px; }
+  .section-heading { margin-bottom: 22px; }
+  .heading-mark { width: 72px; height: 72px; border-radius: 22px; }
+  .heading-icon { font-size: 38px; }
+  .heading-title { font-size: 36px; }
+  .heading-desc { font-size: 22px; }
+  .game-grid { gap: 16px; }
+  .menu-card--soon { min-height: 180px; padding: 22px 10px 18px; border-radius: 22px; }
+  .soon-icon { font-size: 56px; }
+  .soon-name { margin-top: 12px; font-size: 21px; }
+  .soon-desc { margin-top: 8px; font-size: 17px; }
+}
+
+@media screen and (min-width: 901px) and (max-width: 1100px) {
+  .game-grid { gap: 20px; }
+  .menu-card--soon { min-height: 200px; padding: 26px 12px 22px; }
+  .soon-icon { font-size: 64px; }
+  .soon-name { font-size: 23px; }
+  .soon-desc { font-size: 19px; }
 }
 
 @media screen and (max-width: 600px) {

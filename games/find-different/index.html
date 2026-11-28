@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>火眼金睛 - 恐龙数学冒险岛</title>
+<link rel="stylesheet" href="../shared/sound.css">
+<style>
+  :root{--blue:#2563eb;--deep:#1e40af;--yellow:#ffd32a;--orange:#ff9f43}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(180deg,#dceaff,#fff8ec 58%,#eafaf1);min-height:100vh;color:#1d3f2c;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:620px;margin:0 auto;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .back,.pill{background:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;color:var(--deep);box-shadow:0 6px 16px rgba(37,99,235,.16);cursor:pointer;text-decoration:none;display:inline-block}
+  .pill{color:#b26a00;background:linear-gradient(135deg,#fff3c4,#ffe08a)}
+  .title{text-align:center;font-size:26px;font-weight:900;color:var(--deep);margin:18px 0 6px}
+  .subtitle{text-align:center;font-size:14px;color:#6c86ad;margin-bottom:16px}
+  .progress{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .bar{flex:1;height:16px;background:#cfdffb;border-radius:999px;overflow:hidden}
+  .bar-in{height:100%;width:0;background:linear-gradient(90deg,var(--yellow),#2fbf71);border-radius:999px;transition:width .35s ease}
+  .level{font-size:15px;font-weight:800;color:var(--blue);white-space:nowrap}
+  .card{background:#fff;border-radius:28px;padding:24px 22px;box-shadow:0 14px 34px rgba(37,99,235,.16);border:3px solid #fff;text-align:center}
+  .ask{font-size:17px;color:#6c86ad;font-weight:800;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cell{height:104px;background:linear-gradient(135deg,#fff,#f0f6ff);border:3px solid #d3e2fb;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;cursor:pointer;transition:transform .15s,border-color .15s}
+  .cell:hover{transform:translateY(-3px)}
+  .cell.right{background:linear-gradient(135deg,#d8fbe6,#8ce8b0);border-color:#2fbf71}
+  .cell.wrong{background:linear-gradient(135deg,#ffe0da,#ffb3a7);border-color:#ff6b5b;animation:shake .35s ease}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .tip{text-align:center;min-height:26px;margin-top:14px;font-size:17px;font-weight:800;color:var(--blue)}
+
+  .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(37,99,235,.16)}
+  .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
+  .panel p{color:#6c86ad;font-size:16px;margin:6px 0}
+  .shapes-row{font-size:38px;letter-spacing:4px;margin:18px 0;line-height:1.5}
+  .btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#7a3b06;font-size:20px;font-weight:900;padding:15px 40px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 10px 20px rgba(255,159,67,.35)}
+  .hide{display:none!important}
+  @media(max-width:400px){
+    .cell{height:88px;font-size:44px}
+    .grid{gap:10px}
+  }
+  @media screen and (min-width:601px) and (max-width:1024px){
+    .wrap{max-width:700px;padding:24px}
+    .card{padding:28px 26px}
+    .cell{height:140px;font-size:66px}
+    .grid{gap:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../index.html">← 返回冒险岛</a>
+    <div class="top-right">
+      <div class="pill">⭐ <span id="score">0</span> 分</div>
+      <button class="music-toggle" type="button"></button>
+    </div>
+  </div>
+  <div class="title">👀 火眼金睛</div>
+  <div class="subtitle">找一找，哪个小伙伴不一样？</div>
+
+  <div id="playArea">
+    <div class="progress">
+      <div class="bar"><div class="bar-in" id="bar"></div></div>
+      <div class="level" id="levelText">第 1 / 8 关</div>
+    </div>
+    <div class="card">
+      <div class="ask">点出那个不一样的小伙伴</div>
+      <div class="grid" id="grid"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="panel hide" id="result">
+    <h2>🎉 你的眼睛真尖！</h2>
+    <div class="shapes-row">🐻 🐼 🦕 🐢</div>
+    <p id="resultDesc"></p>
+    <button class="btn" onclick="restart()">再玩一次</button>
+  </div>
+</div>
+
+<script src="../shared/sfx.js"></script>
+<script>
+  var TOTAL = 8;
+  var PAIRS = [
+    ['🐻','🐼'], ['🐶','🐺'], ['🍎','🍅'], ['🦕','🐢'],
+    ['⭐','🌟'], ['🚗','🚌'], ['🍓','🍒'], ['🐝','🐛']
+  ];
+  var current = 0, score = 0, locked = false, answerPos = 0;
+
+  function rand(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i); var t=arr[i];arr[i]=arr[j];arr[j]=t; } return arr; }
+
+  function render(){
+    locked = false;
+    var pair = PAIRS[rand(0, PAIRS.length - 1)];
+    var same = pair[0], diff = pair[1];
+    if(Math.random() > 0.5){ var t = same; same = diff; diff = t; }
+    answerPos = rand(0, 3);
+
+    document.getElementById('levelText').textContent = '第 ' + (current + 1) + ' / ' + TOTAL + ' 关';
+    document.getElementById('bar').style.width = (current / TOTAL * 100) + '%';
+    document.getElementById('tip').textContent = '';
+
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    var cells = [];
+    for(var i = 0; i < 4; i++) cells.push((i === answerPos) ? diff : same);
+    cells.forEach(function(emoji, i){
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.textContent = emoji;
+      cell.onclick = function(){ choose(cell, i); };
+      grid.appendChild(cell);
+    });
+  }
+
+  function choose(cell, i){
+    if(locked) return;
+    locked = true;
+    if(i === answerPos){
+      cell.classList.add('right');
+      score += 10;
+      document.getElementById('score').textContent = score;
+      document.getElementById('tip').textContent = '✅ 找到啦，你真棒！';
+      if(window.DinoSFX) window.DinoSFX.correct();
+      setTimeout(function(){
+        current++;
+        if(current >= TOTAL) finish();
+        else render();
+      }, 650);
+    } else {
+      cell.classList.add('wrong', 'shake');
+      document.getElementById('tip').textContent = '❌ 这个是一样的，再找找～';
+      if(window.DinoSFX) window.DinoSFX.wrong();
+      setTimeout(function(){ cell.classList.remove('wrong', 'shake'); locked = false; }, 500);
+    }
+  }
+
+  function finish(){
+    document.getElementById('playArea').classList.add('hide');
+    document.getElementById('result').classList.remove('hide');
+    document.getElementById('resultDesc').textContent = '你一共得到 ' + score + ' 分！';
+  }
+
+  function restart(){
+    current = 0; score = 0; locked = false;
+    document.getElementById('score').textContent = score;
+    document.getElementById('playArea').classList.remove('hide');
+    document.getElementById('result').classList.add('hide');
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

@@ -280,6 +280,16 @@ body{
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;animation-iteration-count:1!important}
 }
+/* 平板：玩法卡片放大到合适宽度，避免两侧留白过多 */
+@media(min-width:561px) and (max-width:1024px){
+  .app{ max-width:900px; }
+  .mode-grid{ max-width:620px; gap:18px; }
+  .mode-card{ padding:20px 20px 22px; border-radius:24px; }
+  .mode-title{ font-size:17px; margin-bottom:16px; }
+  .m-ic{ font-size:40px; margin-bottom:8px; }
+  .m-name{ font-size:22px; }
+  .m-desc{ font-size:14px; }
+}
 </style>
 </head>
 <body data-page-node-id="uCefUb3aM2wK0sRmc0q31e">

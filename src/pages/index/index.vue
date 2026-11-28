@@ -1,7 +1,7 @@
 <script lang="ts">
 import { defineComponent, computed, ref } from 'vue'
 import gamesConfig from '../../config/games.json'
-import type { GamesConfig, GameCategory, AppInfo } from '../../config/types'
+import type { GamesConfig, GameCategory, GenreItem, AppInfo } from '../../config/types'
 import CategorySection from '../../components/CategorySection/index.vue'
 
 const config = gamesConfig as unknown as GamesConfig
@@ -15,6 +15,14 @@ export default defineComponent({
     const logoFailed = ref(false)
     const bannerFailed = ref(false)
 
+    // 类型筛选栏：配置里的第一项即「全部」
+    const genres = computed<GenreItem[]>(() => config.genres || [])
+    const activeGenre = ref('all')
+
+    const selectGenre = (id: string) => {
+      activeGenre.value = id
+    }
+
     // 分类按 order 排序，并过滤掉没有任何可见游戏的分类
     const categories = computed<GameCategory[]>(() => {
       return (config.categories || [])
@@ -23,6 +31,21 @@ export default defineComponent({
         )
         .slice()
         .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
+    })
+
+    // 按当前类型过滤游戏；「全部」时展示所有
+    const filteredCategories = computed<GameCategory[]>(() => {
+      return categories.value
+        .map((category) => ({
+          ...category,
+          games: category.games.filter(
+            (game) =>
+              game &&
+              game.enabled &&
+              (activeGenre.value === 'all' || game.genre === activeGenre.value)
+          )
+        }))
+        .filter((category) => category.games.length > 0)
     })
 
     const scrollToGames = () => {
@@ -35,7 +58,10 @@ export default defineComponent({
 
     return {
       app,
-      categories,
+      genres,
+      activeGenre,
+      filteredCategories,
+      selectGenre,
       logoFailed,
       bannerFailed,
       scrollToGames
@@ -129,11 +155,28 @@ export default defineComponent({
         </view>
         <view class="title-underline"></view>
 
+        <!-- ===== 类型切换 ===== -->
+        <view class="genre-tabs" role="tablist">
+          <view
+            v-for="genre in genres"
+            :key="genre.id"
+            class="genre-tab"
+            :class="{ 'genre-tab--active': activeGenre === genre.id }"
+            role="tab"
+            :aria-selected="activeGenre === genre.id"
+            @tap="selectGenre(genre.id)"
+          >
+            <view v-if="genre.icon" class="genre-tab-icon">{{ genre.icon }}</view>
+            <view class="genre-tab-name">{{ genre.name }}</view>
+          </view>
+        </view>
+
         <CategorySection
-          v-for="(category, idx) in categories"
+          v-for="(category, idx) in filteredCategories"
           :key="category.id"
           :category="category"
-          :placeholder="idx === categories.length - 1"
+          :hide-heading="activeGenre !== 'all'"
+          :placeholder="idx === filteredCategories.length - 1 && activeGenre === 'all'"
         />
       </main>
 
@@ -511,6 +554,60 @@ export default defineComponent({
   background: linear-gradient(90deg, #ffd32a, #ff9f43, #1f9d55);
 }
 
+/* ===== 类型切换 ===== */
+.genre-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 30px;
+  padding: 4px 4px 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.genre-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.genre-tab {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid rgba(31, 157, 85, 0.14);
+  box-shadow: 0 6px 14px rgba(31, 157, 85, 0.1);
+  color: #4f8c69;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.genre-tab--active {
+  background: linear-gradient(135deg, #2fbf71, #0e7c43);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(31, 157, 85, 0.28);
+}
+
+.genre-tab-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.genre-tab-name {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
 /* ===== 页脚 ===== */
 .footer {
   margin-top: 90px;
@@ -570,10 +667,66 @@ export default defineComponent({
   .title-text { font-size: 38px; }
   .title-spark { font-size: 30px; }
 
+  .genre-tabs { gap: 10px; margin-top: 22px; }
+  .genre-tab { gap: 6px; padding: 9px 16px; border-width: 1px; }
+  .genre-tab-icon { font-size: 19px; }
+  .genre-tab-name { font-size: 18px; }
+
   .footer { margin-top: 64px; }
   .footer-title { font-size: 28px; }
   .footer-desc { font-size: 21px; }
   .footer-copy { font-size: 18px; }
+}
+
+/* ===== 平板竖屏（601~900px）=====
+   根字号在平板已封顶 40px，设计稿 px 会 1:1 变成 CSS 像素，
+   因此这里按实际 CSS 像素重新收敛 Banner 与菜单比例。 */
+@media screen and (min-width: 601px) and (max-width: 900px) {
+  .container { padding: 0 28px; }
+  .brand { padding: 32px 0 28px; }
+  .logo-wrap { width: 92px; height: 92px; border-radius: 26px; }
+  .logo-fallback { font-size: 56px; }
+  .brand-name { font-size: 40px; }
+  .brand-subtitle { font-size: 23px; }
+  .brand-badge { font-size: 21px; padding: 11px 18px; }
+
+  .hero { min-height: 500px; border-radius: 36px; }
+  .hero-content { padding: 44px 38px; max-width: 78%; }
+  .hero-kicker { font-size: 20px; padding: 10px 18px; }
+  .hero-title { margin-top: 18px; font-size: 42px; letter-spacing: 1px; }
+  .hero-desc { margin-top: 16px; font-size: 21px; }
+  .hero-cta { margin-top: 24px; padding: 16px 32px; gap: 14px; }
+  .cta-text { font-size: 24px; }
+  .cta-arrow { font-size: 26px; }
+  .hero-mascot { font-size: 150px; right: 3%; bottom: 20px; }
+  .hero-egg { display: none; }
+  .scene-volcano { font-size: 130px; right: 6%; bottom: 60px; }
+  .scene-tree { font-size: 100px; }
+  .scene-sun { font-size: 80px; right: 30px; }
+
+  .content-title { margin-top: 44px; }
+  .title-text { font-size: 44px; }
+  .title-spark { font-size: 36px; }
+
+  .genre-tabs { gap: 10px; margin-top: 24px; }
+  .genre-tab { padding: 9px 16px; gap: 7px; }
+  .genre-tab-icon { font-size: 19px; }
+  .genre-tab-name { font-size: 19px; }
+
+  .footer { margin-top: 64px; padding: 38px 20px 16px; }
+}
+
+/* ===== 平板横屏 / 小桌面（901~1100px）===== */
+@media screen and (min-width: 901px) and (max-width: 1100px) {
+  .hero { min-height: 520px; }
+  .hero-content { padding: 50px 46px; max-width: 74%; }
+  .hero-kicker { font-size: 22px; }
+  .hero-title { font-size: 50px; }
+  .hero-desc { font-size: 24px; }
+  .hero-mascot { font-size: 180px; }
+  .scene-volcano { font-size: 160px; }
+  .content-title { margin-top: 48px; }
+  .genre-tab { padding: 10px 18px; }
 }
 
 /* 超窄屏 */

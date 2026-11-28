@@ -5,6 +5,13 @@
     "logo": "./assets/images/logo.svg",
     "banner": "./assets/images/banner.svg"
   },
+  "genres": [
+    { "id": "all", "name": "全部", "icon": "🎮" },
+    { "id": "math", "name": "数学计算", "icon": "🧮" },
+    { "id": "shape", "name": "图形空间", "icon": "🔷" },
+    { "id": "number", "name": "数字认知", "icon": "🔢" },
+    { "id": "puzzle", "name": "益智闯关", "icon": "🧩" }
+  ],
   "categories": [
     {
       "id": "math-games",
@@ -19,6 +26,7 @@
           "description": "认识形状和颜色，找出一样的好朋友",
           "icon": "🔷",
           "tag": "新",
+          "genre": "shape",
           "order": 1,
           "enabled": true,
           "type": "h5",
@@ -31,6 +39,7 @@
           "cover": "./assets/covers/dinosaur-math.svg",
           "icon": "🧮",
           "tag": "热门",
+          "genre": "math",
           "order": 2,
           "enabled": true,
           "type": "h5",
@@ -43,6 +52,7 @@
           "cover": "./assets/covers/number-treasure.svg",
           "icon": "💎",
           "tag": "推荐",
+          "genre": "number",
           "order": 3,
           "enabled": true,
           "type": "h5",
@@ -55,6 +65,7 @@
           "cover": "./assets/covers/quick-math.svg",
           "icon": "⏱️",
           "tag": "挑战",
+          "genre": "math",
           "order": 4,
           "enabled": true,
           "type": "h5",
@@ -67,6 +78,7 @@
           "cover": "./assets/covers/multiplication.svg",
           "icon": "✖️",
           "tag": "进阶",
+          "genre": "math",
           "order": 5,
           "enabled": true,
           "type": "h5",
@@ -78,6 +90,7 @@
           "description": "6 到 9 的分与和练习",
           "icon": "🔢",
           "tag": "新",
+          "genre": "math",
           "order": 6,
           "enabled": true,
           "type": "h5",
@@ -89,10 +102,59 @@
           "description": "10 以内的加减法速算训练",
           "icon": "⚡",
           "tag": "速算",
+          "genre": "math",
           "order": 7,
           "enabled": true,
           "type": "h5",
           "target": "./games/ten-add-sub/index.html"
+        },
+        {
+          "id": "pattern-game",
+          "name": "图形规律",
+          "description": "看一看、想一想，接下来是哪个图形",
+          "icon": "🔀",
+          "tag": "新",
+          "genre": "shape",
+          "order": 8,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/pattern-game/index.html"
+        },
+        {
+          "id": "count-game",
+          "name": "趣味数数",
+          "description": "数一数有多少个，选出正确数字",
+          "icon": "🍓",
+          "tag": "新",
+          "genre": "number",
+          "order": 9,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/count-game/index.html"
+        },
+        {
+          "id": "memory-flip",
+          "name": "记忆翻牌",
+          "description": "翻开卡片找朋友，练练好记性",
+          "icon": "🃏",
+          "tag": "新",
+          "genre": "puzzle",
+          "order": 10,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/memory-flip/index.html"
+        },
+        {
+          "id": "find-different",
+          "name": "火眼金睛",
+          "description": "找一找，哪个小伙伴不一样",
+          "icon": "👀",
+          "tag": "新",
+          "genre": "puzzle",
+          "order": 11,
+          "enabled": true,
+          "type": "h5",
+          "target": "./games/find-different/index.html"
         }
       ]
     }

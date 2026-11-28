@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>趣味数数 - 恐龙数学冒险岛</title>
+<link rel="stylesheet" href="../shared/sound.css">
+<style>
+  :root{--orange:#f08c00;--deep:#a85400;--yellow:#ffd32a;--green:#2fbf71}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(180deg,#fff1d6,#fff9ec 55%,#eafaf1);min-height:100vh;color:#1d3f2c;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:620px;margin:0 auto;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .back,.pill{background:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;color:var(--deep);box-shadow:0 6px 16px rgba(240,140,0,.16);cursor:pointer;text-decoration:none;display:inline-block}
+  .pill{color:#b26a00;background:linear-gradient(135deg,#fff3c4,#ffe08a)}
+  .title{text-align:center;font-size:26px;font-weight:900;color:var(--deep);margin:18px 0 6px}
+  .subtitle{text-align:center;font-size:14px;color:#9a7a55;margin-bottom:16px}
+  .progress{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .bar{flex:1;height:16px;background:#ffe6b8;border-radius:999px;overflow:hidden}
+  .bar-in{height:100%;width:0;background:linear-gradient(90deg,var(--yellow),#ff9f43);border-radius:999px;transition:width .35s ease}
+  .level{font-size:15px;font-weight:800;color:var(--orange);white-space:nowrap}
+  .card{background:#fff;border-radius:28px;padding:24px 22px;box-shadow:0 14px 34px rgba(240,140,0,.16);border:3px solid #fff;text-align:center}
+  .ask{font-size:17px;color:#9a7a55;font-weight:800;margin-bottom:16px}
+  .items{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:132px;padding:14px;background:linear-gradient(135deg,#fffaf0,#fff2d9);border:3px dashed #ffd8a0;border-radius:22px}
+  .item{font-size:40px;line-height:1;animation:pop .35s ease both}
+  @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+  .opt{height:72px;background:linear-gradient(135deg,#fff,#fff6e4);border:3px solid #ffe0ad;border-radius:18px;font-size:30px;font-weight:900;color:#a85400;cursor:pointer;transition:transform .15s,border-color .15s}
+  .opt:hover{transform:translateY(-3px)}
+  .opt.right{background:linear-gradient(135deg,#d8fbe6,#8ce8b0);border-color:var(--green);color:#0e7c43}
+  .opt.wrong{background:linear-gradient(135deg,#ffe0da,#ffb3a7);border-color:#ff6b5b;animation:shake .35s ease}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .tip{text-align:center;min-height:26px;margin-top:14px;font-size:17px;font-weight:800;color:var(--orange)}
+
+  .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(240,140,0,.16)}
+  .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
+  .panel p{color:#9a7a55;font-size:16px;margin:6px 0}
+  .shapes-row{font-size:38px;letter-spacing:4px;margin:18px 0;line-height:1.5}
+  .btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#fff;font-size:20px;font-weight:900;padding:15px 40px;border:none;border-radius:999px;cursor:pointer;box-shadow:0 10px 20px rgba(240,140,0,.35)}
+  .hide{display:none!important}
+  @media(max-width:400px){
+    .item{font-size:32px}
+    .opt{height:62px;font-size:26px}
+    .items{min-height:110px}
+  }
+  @media screen and (min-width:601px) and (max-width:1024px){
+    .wrap{max-width:700px;padding:24px}
+    .card{padding:28px 26px}
+    .item{font-size:48px}
+    .items{min-height:170px;gap:12px}
+    .opt{height:90px;font-size:34px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../index.html">← 返回冒险岛</a>
+    <div class="top-right">
+      <div class="pill">⭐ <span id="score">0</span> 分</div>
+      <button class="music-toggle" type="button"></button>
+    </div>
+  </div>
+  <div class="title">🍓 趣味数数</div>
+  <div class="subtitle">数一数，一共有几个呢？</div>
+
+  <div id="playArea">
+    <div class="progress">
+      <div class="bar"><div class="bar-in" id="bar"></div></div>
+      <div class="level" id="levelText">第 1 / 10 关</div>
+    </div>
+    <div class="card">
+      <div class="ask" id="ask">数一数有几个草莓？</div>
+      <div class="items" id="items"></div>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="panel hide" id="result">
+    <h2>🎉 数得真准！</h2>
+    <div class="shapes-row">🍓 🍎 ⭐ 🥚</div>
+    <p id="resultDesc"></p>
+    <button class="btn" onclick="restart()">再玩一次</button>
+  </div>
+</div>
+
+<script src="../shared/sfx.js"></script>
+<script>
+  var TOTAL = 10;
+  var ICONS = [
+    { emoji: '🍓', name: '草莓' },
+    { emoji: '🍎', name: '苹果' },
+    { emoji: '⭐', name: '星星' },
+    { emoji: '🥚', name: '恐龙蛋' },
+    { emoji: '🦕', name: '小恐龙' }
+  ];
+  var current = 0, score = 0, locked = false, count = 0;
+
+  function rand(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=rand(0,i); var t=arr[i];arr[i]=arr[j];arr[j]=t; } return arr; }
+
+  function render(){
+    locked = false;
+    count = rand(1, 10);
+    var icon = ICONS[rand(0, ICONS.length - 1)];
+    document.getElementById('levelText').textContent = '第 ' + (current + 1) + ' / ' + TOTAL + ' 关';
+    document.getElementById('bar').style.width = (current / TOTAL * 100) + '%';
+    document.getElementById('ask').textContent = '数一数有几个' + icon.name + '？';
+    document.getElementById('tip').textContent = '';
+
+    var items = document.getElementById('items');
+    items.innerHTML = '';
+    for(var i = 0; i < count; i++){
+      var el = document.createElement('span');
+      el.className = 'item';
+      el.textContent = icon.emoji;
+      el.style.animationDelay = (i * 0.04) + 's';
+      items.appendChild(el);
+    }
+
+    var opts = [count];
+    while(opts.length < 4){
+      var v = rand(1, 10);
+      if(opts.indexOf(v) < 0) opts.push(v);
+    }
+    opts = shuffle(opts);
+    var box = document.getElementById('opts');
+    box.innerHTML = '';
+    opts.forEach(function(v){
+      var btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.type = 'button';
+      btn.textContent = v;
+      btn.onclick = function(){ choose(v, btn); };
+      box.appendChild(btn);
+    });
+  }
+
+  function choose(v, btn){
+    if(locked) return;
+    locked = true;
+    if(v === count){
+      btn.classList.add('right');
+      score += 10;
+      document.getElementById('score').textContent = score;
+      document.getElementById('tip').textContent = '✅ 数对啦，真厉害！';
+      if(window.DinoSFX) window.DinoSFX.correct();
+      setTimeout(function(){
+        current++;
+        if(current >= TOTAL) finish();
+        else render();
+      }, 650);
+    } else {
+      btn.classList.add('wrong', 'shake');
+      document.getElementById('tip').textContent = '❌ 再数一数哦～';
+      if(window.DinoSFX) window.DinoSFX.wrong();
+      setTimeout(function(){ btn.classList.remove('wrong', 'shake'); locked = false; }, 500);
+    }
+  }
+
+  function finish(){
+    document.getElementById('playArea').classList.add('hide');
+    document.getElementById('result').classList.remove('hide');
+    document.getElementById('resultDesc').textContent = '你一共得到 ' + score + ' 分！';
+  }
+
+  function restart(){
+    current = 0; score = 0; locked = false;
+    document.getElementById('score').textContent = score;
+    document.getElementById('playArea').classList.remove('hide');
+    document.getElementById('result').classList.add('hide');
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

@@ -39,7 +39,11 @@
   .triangle{clip-path:polygon(50% 4%, 96% 96%, 4% 96%)}
   .star{clip-path:polygon(50% 2%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
   .diamond{border-radius:10px;transform:rotate(45deg) scale(.78)}
-  .heart{clip-path:path('M50 88 C 20 66, 4 48, 4 30 C 4 14, 16 4, 30 4 C 40 4, 47 10, 50 18 C 53 10, 60 4, 70 4 C 84 4, 96 14, 96 30 C 96 48, 80 66, 50 88 Z')}
+  .heart{
+    clip-path:none;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 88 C20 66 4 48 4 30 C4 14 16 4 30 4 C40 4 47 10 50 18 C53 10 60 4 70 4 C84 4 96 14 96 30 C96 48 80 66 50 88 Z'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 88 C20 66 4 48 4 30 C4 14 16 4 30 4 C40 4 47 10 50 18 C53 10 60 4 70 4 C84 4 96 14 96 30 C96 48 80 66 50 88 Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
 
   .panel{text-align:center;background:#fff;border-radius:28px;padding:30px 22px;box-shadow:0 14px 34px rgba(255,111,156,.16)}
   .panel h2{font-size:30px;color:var(--deep);margin:0 0 10px}
@@ -54,6 +58,15 @@
     .opt{height:96px}
     .target-box{height:130px}
   }
+/* 平板：让图形和选项更充分利用屏幕 */
+@media screen and (min-width: 601px) and (max-width: 1024px) {
+  .wrap { max-width: 700px; padding: 24px; }
+  .card { padding: 28px 26px; }
+  .target-box { height: 180px; }
+  .opt { height: 130px; }
+  .shape { width: 104px; height: 104px; }
+  .shape.sm { width: 84px; height: 84px; }
+}
 </style>
 </head>
 <body>
